@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #0f766e;
+  --color-ink: #0b1f1d;
+  --color-cream: #faf7f2;
+  --color-highlight: #f59e0b;
+
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+
+  --shadow-soft: 0 1px 2px rgb(11 31 29 / 0.06), 0 8px 24px rgb(11 31 29 / 0.08);
+  --shadow-lift: 0 4px 8px rgb(11 31 29 / 0.08), 0 20px 40px rgb(11 31 29 / 0.16);
+}
+
+@layer base {
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  footer :focus-visible {
+    outline-color: var(--color-highlight);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .shimmer {
+    background: linear-gradient(100deg, #e5e7eb 30%, #f3f4f6 50%, #e5e7eb 70%);
+    background-size: 200% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shimmer {
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  .heart-pop {
+    animation: heart-pop 0.4s ease-out;
+  }
+
+  .slide-up {
+    animation: slide-up 0.3s ease-out;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes heart-pop {
+  40% {
+    transform: scale(1.4);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(150%);
+  }
+}
