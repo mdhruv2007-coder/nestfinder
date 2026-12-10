@@ -1,3 +1,6 @@
+
+
+
 import { Link } from 'react-router'
 import { CompareIcon, HeartIcon, PinIcon } from '../components/Icons'
 import PropertyCard from '../components/PropertyCard'
