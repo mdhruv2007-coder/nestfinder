@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckIcon, CloseIcon } from './Icons'
+import { formatPrice } from '../lib/format'
+
+function formatPhone(p) {
+  const d = String(p || '')
+  return d.length === 10 ? `+91 ${d.slice(0, 5)} ${d.slice(5)}` : d
+}
 
 function ContactDialog({ property, onClose }) {
   const dialog = useRef(null)
@@ -7,6 +13,7 @@ function ContactDialog({ property, onClose }) {
   const [phone, setPhone] = useState('')
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(false)
+  const [showForm, setShowForm] = useState(false)
 
   useEffect(() => {
     if (!dialog.current.open) dialog.current.showModal()
@@ -27,6 +34,7 @@ function ContactDialog({ property, onClose }) {
     }`
   const primary = 'rounded-full bg-accent px-6 py-2.5 font-semibold text-white transition hover:brightness-110'
   const initial = (property.ownerName || '?').trim().charAt(0).toUpperCase()
+  const label = property.type === 'rent' ? 'Monthly rent' : 'Asking price'
 
   return (
     <dialog
@@ -34,9 +42,9 @@ function ContactDialog({ property, onClose }) {
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
       aria-labelledby="contact-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-3xl bg-cream p-0 text-ink shadow-lift backdrop:bg-ink/60 backdrop:backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-3xl bg-cream p-0 text-ink shadow-lift backdrop:bg-ink/60 backdrop:backdrop-blur-sm"
     >
-      <div className="p-6">
+      <div className="p-6 sm:p-8">
         <button
           type="button"
           aria-label="Close"
@@ -62,59 +70,101 @@ function ContactDialog({ property, onClose }) {
           </div>
         ) : (
           <>
-            <div className="flex items-center gap-3 pr-8">
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent/10 font-display text-xl font-semibold text-accent">
+            <div className="flex items-center gap-4 pr-8">
+              <span className="grid size-16 shrink-0 place-items-center rounded-full bg-accent/10 font-display text-3xl font-semibold text-accent">
                 {initial}
               </span>
               <div className="min-w-0">
-                <h2 id="contact-title" className="font-display text-xl font-semibold">Contact Owner</h2>
-                <p className="truncate text-sm text-ink/60">{property.ownerName}, {property.title}</p>
+                <h2 id="contact-title" className="text-sm font-semibold tracking-wide text-ink/60 uppercase">Contact Owner</h2>
+                <p className="font-display text-3xl leading-tight font-semibold sm:text-4xl">{property.ownerName}</p>
+                <p className="truncate text-sm text-ink/60">{property.title}</p>
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="mt-5 flex flex-col gap-4">
-              <label className="text-sm font-semibold">
-                Name
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  autoComplete="name"
-                  aria-invalid={Boolean(errors.name)}
-                  aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                  className={input('name')}
-                />
-                {errors.name && (
-                  <span id="contact-name-error" role="alert" className="mt-1 block text-sm font-normal text-red-600">
-                    {errors.name}
-                  </span>
-                )}
-              </label>
-              <label className="text-sm font-semibold">
-                Phone
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                  autoComplete="tel-national"
-                  aria-invalid={Boolean(errors.phone)}
-                  aria-describedby={errors.phone ? 'contact-phone-error' : undefined}
-                  className={input('phone')}
-                />
-                {errors.phone && (
-                  <span id="contact-phone-error" role="alert" className="mt-1 block text-sm font-normal text-red-600">
-                    {errors.phone}
-                  </span>
-                )}
-              </label>
-              <div className="flex justify-end gap-2">
-                <button type="button" onClick={onClose} className="rounded-full border border-ink/15 px-5 py-2.5 font-semibold hover:bg-ink/5">
-                  Cancel
-                </button>
-                <button type="submit" className={primary}>Send request</button>
+            <div className="mt-6 rounded-2xl bg-accent/10 px-5 py-4">
+              <p className="text-sm font-semibold tracking-wide text-ink/60 uppercase">{label}</p>
+              <p className="font-display text-4xl font-semibold text-accent sm:text-5xl">{formatPrice(property)}</p>
+            </div>
+
+            <dl className="mt-5 flex flex-col gap-4">
+              <div>
+                <dt className="text-sm font-semibold tracking-wide text-ink/60 uppercase">Phone</dt>
+                <dd>
+                  <a href={`tel:+91${property.ownerPhone}`} className="font-display text-3xl font-semibold hover:text-accent sm:text-4xl">
+                    {formatPhone(property.ownerPhone)}
+                  </a>
+                </dd>
               </div>
-            </form>
+              <div>
+                <dt className="text-sm font-semibold tracking-wide text-ink/60 uppercase">Email</dt>
+                <dd>
+                  <a href={`mailto:${property.ownerEmail}`} className="block text-xl font-semibold break-all hover:text-accent sm:text-2xl">
+                    {property.ownerEmail}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <a href={`tel:+91${property.ownerPhone}`} className={`${primary} py-3 text-center`}>Call now</a>
+              <a href={`mailto:${property.ownerEmail}`} className="rounded-full border border-ink/15 px-6 py-3 text-center font-semibold hover:bg-ink/5">
+                Send email
+              </a>
+            </div>
+
+            {showForm ? (
+              <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col gap-4 border-t border-ink/10 pt-5">
+                <label className="text-sm font-semibold">
+                  Your name
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    autoComplete="name"
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                    className={input('name')}
+                  />
+                  {errors.name && (
+                    <span id="contact-name-error" role="alert" className="mt-1 block text-sm font-normal text-red-600">
+                      {errors.name}
+                    </span>
+                  )}
+                </label>
+                <label className="text-sm font-semibold">
+                  Your phone
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+                    autoComplete="tel-national"
+                    aria-invalid={Boolean(errors.phone)}
+                    aria-describedby={errors.phone ? 'contact-phone-error' : undefined}
+                    className={input('phone')}
+                  />
+                  {errors.phone && (
+                    <span id="contact-phone-error" role="alert" className="mt-1 block text-sm font-normal text-red-600">
+                      {errors.phone}
+                    </span>
+                  )}
+                </label>
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={() => setShowForm(false)} className="rounded-full border border-ink/15 px-5 py-2.5 font-semibold hover:bg-ink/5">
+                    Cancel
+                  </button>
+                  <button type="submit" className={primary}>Send request</button>
+                </div>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowForm(true)}
+                className="mt-4 w-full text-center text-sm font-semibold text-accent underline-offset-4 hover:underline"
+              >
+                Prefer a callback? Request one
+              </button>
+            )}
           </>
         )}
       </div>
